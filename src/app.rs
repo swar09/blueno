@@ -136,3 +136,20 @@ async fn build_rate_limiter(
         engine,
     ))))
 }
+
+/// Entry point shared by the `blueno` binary and embedders: parses the
+/// command line, loads the config and runs the gateway until shutdown.
+pub async fn run_from_cli() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = crate::cli::Cli::parse();
+    if cli.help {
+        println!("{}", crate::cli::HELP);
+        return Ok(());
+    }
+
+    if let Some(path) = cli.env_file_path() {
+        crate::config::load_env_file(path)?;
+    }
+
+    let config = cli.load_config()?;
+    run(config).await
+}
